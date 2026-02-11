@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>My Forever Valentine 💖</title>
+
+    <style>
+        /* --- CORE STYLES --- */
+        body {
+            margin: 0;
+            height: 100vh;
+            background: #ffe6ee;
+            font-family: "Georgia", serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            transition: background 1.5s ease;
+            touch-action: manipulation;
+        }
+
+        #petalCanvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            display: none;
+        }
+
+        /* --- SECTION 1: PROPOSAL --- */
+        #proposalSection {
+            text-align: center;
+            z-index: 10;
+            padding: 20px;
+        }
+
+        #proposalSection h1 {
+            color: #ff4d6d;
+            font-size: clamp(1.8rem, 6vw, 2.8rem);
+            text-shadow: 2px 2px white;
+            margin-bottom: 30px;
+        }
+
+        .btn-group {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            min-height: 100px;
+        }
+
+        .main-btn {
+            padding: 15px 35px;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            white-space: nowrap;
+        }
+
+        #yesBtn { background: #ff4d6d; color: white; }
+        #noBtn { background: white; color: #ff4d6d; position: absolute; transition: 0.1s ease; }
+
+        /* --- SECTION 2: TRIBUTE --- */
+        #tributeSection {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            z-index: 10;
+            width: 100%;
+            height: 100%;
+            justify-content: center;
+            position: relative;
+        }
+
+        .tribute-container {
+            z-index: 15;
+            width: 85%;
+            max-width: 500px;
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(8px);
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(255, 77, 109, 0.2);
+            animation: fadeIn 2s ease-in;
+        }
+
+        .tribute-text {
+            color: #b30047;
+            font-size: clamp(1.2rem, 4vw, 1.8rem);
+            font-weight: bold;
+            line-height: 1.5;
+        }
+
+        .lyrics {
+            font-style: italic;
+            font-size: clamp(1rem, 3.5vw, 1.3rem);
+            color: #ff4d6d;
+            display: block;
+            margin-top: 15px;
+        }
+
+        /* Floating Photos - Responsive sizes */
+        .photo-container {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0; left: 0;
+            pointer-events: none;
+        }
+
+        .floating-img {
+            position: absolute;
+            width: clamp(80px, 20vw, 150px);
+            height: clamp(80px, 20vw, 150px);
+            border: 4px solid white;
+            border-radius: 10px;
+            object-fit: cover;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+            animation: float 8s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(-3deg); }
+            50% { transform: translateY(-20px) rotate(3deg); }
+        }
+
+        /* --- SECTION 3: ENVELOPE --- */
+        #letterSection {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            perspective: 1500px;
+            z-index: 5;
+            width: 100%;
+            padding-bottom: 50px;
+        }
+
+        .envelope {
+            width: min(90vw, 340px);
+            height: 230px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 1.2s ease;
+            background: #ff8fa3;
+            border-radius: 8px;
+        }
+
+        .envelope.open { transform: translateY(100px) rotateX(20deg); }
+
+        .face { position: absolute; inset: 0; background: #ff8fa3; border-radius: 8px; z-index: 3; }
+
+        .flap {
+            position: absolute;
+            width: 0; height: 0;
+            border-left: min(45vw, 170px) solid transparent;
+            border-right: min(45vw, 170px) solid transparent;
+            border-top: 120px solid #ff5c7c;
+            top: 0;
+            transform-origin: top;
+            transition: transform 0.6s ease;
+            z-index: 4;
+        }
+
+        .envelope.open .flap { transform: rotateX(180deg); z-index: 1; }
+
+        .letter {
+            position: absolute;
+            width: 90%;
+            height: 200px;
+            background: white;
+            left: 5%;
+            top: 10px;
+            padding: 20px;
+            transition: all 1s ease 0.4s;
+            border-radius: 5px;
+            z-index: 2;
+            box-sizing: border-box;
+            text-align: center;
+            overflow: hidden;
+        }
+
+        .envelope.open .letter { 
+            transform: translateY(-280px); 
+            height: 440px; 
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .arun-container { display: inline-block; margin-top: 10px; }
+
+        .heart-pulse {
+            display: inline-block;
+            color: #ff4d6d;
+            animation: pulse 1.2s infinite;
+            font-size: 1.3rem;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.3); }
+        }
+
+        .letter-content { opacity: 0; transition: opacity 0.5s ease 1s; }
+        .envelope.open .letter-content { opacity: 1; }
+
+        .open-btn {
+            margin-top: 60px;
+            padding: 15px 40px;
+            background: #ff4d6d;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            z-index: 10;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* Mobile specific adjustments */
+        @media (max-width: 480px) {
+            .btn-group { gap: 10px; }
+            .main-btn { padding: 12px 25px; font-size: 1rem; }
+            .envelope.open { transform: translateY(120px) rotateX(20deg); }
+            .envelope.open .letter { transform: translateY(-300px); height: 430px; }
+        }
+    </style>
+</head>
+
+<body>
+
+<audio id="bgMusic" loop>
+    <source src="https://www.pagalworld.com.sb/files/download/id/68172" type="audio/mpeg">
+</audio>
+
+<canvas id="petalCanvas"></canvas>
+
+<div id="proposalSection">
+    <h1>Arun Will you be my Valentine? 🌹</h1>
+    <div class="btn-group">
+        <button id="yesBtn" class="main-btn" onclick="goToTribute()">YES</button>
+        <button id="noBtn" class="main-btn" onmouseover="moveNo()" onclick="moveNo()">NO</button>
+    </div>
+</div>
+
+<div id="tributeSection">
+    <div class="photo-container">
+        <img src="/valentine/img1.jpeg" class="floating-img" style="top:5%; left:5%; animation-delay: 0s;">
+        <img src="/valentine/img6.jpeg" class="floating-img" style="top:10%; right:5%; animation-delay: 1s;">
+        <img src="/valentine/img3.jpeg" class="floating-img" style="top:70%; left:5%; animation-delay: 2s;">
+        <img src="/valentine/img4.jpeg" class="floating-img" style="top:75%; right:5%; animation-delay: 1.5s;">
+        <img src="/valentine/img5.jpeg" class="floating-img" style="bottom:5%; left:40%; animation-delay: 3s;">
+        <img src="/valentine/img2.jpeg" class="floating-img" style="top:10%; left:40%; animation-delay: 0.5s;">
+    </div>
+
+    <div class="tribute-container">
+        <div class="tribute-text">
+            Love feels better when your man is also your bestfriend. ❤️
+            <span class="lyrics">"நண்பனே எனக்கு காதலன் ஆனால் <br> அதுதான் சரித்திரமோ"</span>
+        </div>
+        <button class="main-btn" style="margin-top:20px; background:#ff4d6d; color:white;" onclick="goToLetter()">Read my Heart 💌</button>
+    </div>
+</div>
+
+<div id="letterSection">
+    <div class="envelope" id="env">
+        <div class="face"></div>
+        <div class="flap"></div>
+        <div class="letter" id="letterCard">
+            <div class="letter-content">
+                <p style="font-size: 1.2rem; margin-top: 0; color: #ff4d6d;"><strong>Mine Valentine 💖</strong></p>
+                <p style="font-size: 14px; line-height: 1.6; color: #444;">
+                    Every moment with U is like a dream👀<br>
+                    Ur my heart and my soul🫂<br>
+                    I am so lucky to have U in my life💕<br>
+                    I love you more than words can say😘<br>
+                    You are my forever and always🥰
+                </p>
+                
+                <div class="arun-container">
+                    <span class="heart-pulse">❤️</span>
+                    <strong style="font-size: 1.1rem; color: #b30047;"> MINE ARUN 👀 </strong>
+                    <span class="heart-pulse">❤️</span>
+                </div>
+
+                <div id="qr"></div>
+            </div>
+        </div>
+    </div>
+    <button class="open-btn" id="openBtn" onclick="openAndPlay()">OPEN LETTER</button>
+</div>
+
+<script>
+    const PETAL_COLOR = "#ff4d6d";
+
+    function moveNo() {
+        const btn = document.getElementById("noBtn");
+        // Safe boundaries for mobile
+        const x = Math.random() * (window.innerWidth - btn.offsetWidth - 20);
+        const y = Math.random() * (window.innerHeight - btn.offsetHeight - 20);
+        btn.style.left = Math.max(10, x) + "px";
+        btn.style.top = Math.max(10, y) + "px";
+    }
+
+    function goToTribute() {
+        document.getElementById("proposalSection").style.display = "none";
+        document.getElementById("tributeSection").style.display = "flex";
+        document.body.style.background = "#fff0f3";
+    }
+
+    function goToLetter() {
+        document.getElementById("tributeSection").style.display = "none";
+        document.getElementById("letterSection").style.display = "flex";
+        document.body.style.background = "radial-gradient(circle at top, #ffe6ee, #ffc2d1)";
+    }
+
+    function openAndPlay() {
+        const music = document.getElementById("bgMusic");
+        const env = document.getElementById("env");
+        const qrDiv = document.getElementById("qr");
+
+        music.play().catch(e => console.log("Audio play requirement: User must interact first."));
+        env.classList.add("open");
+
+        if(qrDiv.innerHTML === "") {
+            qrDiv.innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=80x80&data=I Love You Forever, Arun" style="margin-top:10px; border: 2px solid #ff8fa3; border-radius: 5px; width:80px;">`;
+        }
+
+        document.getElementById("petalCanvas").style.display = "block";
+        startPetals();
+        document.getElementById("openBtn").style.visibility = "hidden";
+    }
+
+    function startPetals() {
+        const canvas = document.getElementById('petalCanvas');
+        const ctx = canvas.getContext('2d');
+        let animationFrame;
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        const petals = [];
+        for (let i = 0; i < 40; i++) {
+            petals.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                size: Math.random() * 5 + 7,
+                speed: Math.random() * 1 + 0.5,
+                angle: Math.random() * 360,
+                spin: Math.random() * 2 - 1,
+                sway: Math.random() * 1.5 
+            });
+        }
+
+        function drawPetal(p) {
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.angle * Math.PI / 180);
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.bezierCurveTo(-p.size, -p.size, -p.size * 1.5, p.size / 2, 0, p.size);
+            ctx.bezierCurveTo(p.size * 1.5, p.size / 2, p.size, -p.size, 0, 0);
+            ctx.fillStyle = PETAL_COLOR;
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function update() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            petals.forEach(p => {
+                p.y += p.speed;
+                p.x += Math.sin(p.y / 50) * p.sway;
+                p.angle += p.spin;
+                if (p.y > canvas.height) p.y = -20;
+                drawPetal(p);
+            });
+            animationFrame = requestAnimationFrame(update);
+        }
+        update();
+    }
+</script>
+
+</body>
+</html>
